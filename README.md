@@ -1,35 +1,101 @@
-# Q2 NES (experimental)
+# q2-neogeopocket
 
-A native Q2 Pod NES Libretro frontend adapted from [SlayTheEarth/q2-boy](https://github.com/SlayTheEarth/q2-boy) (GPL-2.0-or-later), using [FCEUmm](https://github.com/libretro/libretro-fceumm) (GPL-2.0).
+A Neo Geo Pocket and Neo Geo Pocket Color emulator for the Shanling Q2 running
+[Q2 Pod](https://github.com/DiamondBond/q2-pod). It appears as **Neo Geo Pocket** in
+**Library → Games**.
 
-**Not yet built for or tested on physical Q2 hardware.** The Pocket Boy-specific firmware audio bridge in PR #426 does not apply to this app.
+The emulator is [RACE](https://github.com/libretro/RACE) (GPLv2), linked in as a static libretro
+core. RACE was written for handhelds (GP2X, PSP), and it is several times faster than the
+NeoPop/Mednafen line, which matters on the Q2's X2000. The frontend is PokeMini's, which comes from
+[Pocket Boy](https://github.com/lampsonlnguyen/q2-boy) and uses the same look as q2-n64. That
+covers Cover Flow, the emulator menu, save states, touch overlays, Bluetooth controllers through
+Devices, Q2 Music and Now Playing.
 
-## Cross-compile and package
+> **Status: beta, not yet run on a physical Q2.** It passes the full smoke test on a PC with
+> homebrew games, and CI runs the same test on the MIPS build under QEMU.
 
-Use Linux or WSL with clang, lld, git, make, zip and python3 and the Shanling Q2 glibc 2.28 / NaN2008 MIPS sysroot with ALSA headers. For sysroot instructions see [Q2-Boy BUILD.md](https://github.com/SlayTheEarth/q2-boy/blob/main/docs/BUILD.md).
+The archive includes no ROMs and no BIOS. RACE emulates the BIOS itself, so none is needed.
+
+## Install on the Q2
+
+1. Download `q2-neogeopocket.zip` from
+   [Releases](https://github.com/lampsonlnguyen/q2-neogeopocket/releases). Extract it and copy the
+   hidden `.neogeopocket` folder to the root of the SD card.
+2. Open **Library → Games → Neo Geo Pocket** once to create its folders.
+3. Copy your ROMs (`.ngp`, `.ngc`, `.ngpc` or `.npc`) to `.emuhub/ROMs/ngp`. Cover art goes beside
+   each ROM with the same name, as `.png`, `.jpg` or `.jpeg`.
+
+| What | Where on the card |
+| --- | --- |
+| ROMs and covers | `.emuhub/ROMs/ngp` |
+| In-game saves (the cartridge's flash) | `.emuhub/q2-neogeopocket/Saves/ngp/<game>.ngf` |
+| Save states (10 slots) | `.emuhub/q2-neogeopocket/Saves/ngp/<game>.ngc.stateNN` |
+| Settings and log | `.emuhub/q2-neogeopocket` |
+
+The layout follows EmuHub's shared library: `.emuhub/ROMs/<system>` for games, and
+`.emuhub/<emulator>` for each emulator's data.
+
+## Controls
+
+| Neo Geo Pocket | Q2 buttons | Touch | Controller |
+| --- | --- | --- | --- |
+| Stick | Return (Up), Play/Pause (Down), Previous (Left), Next (Right) | optional D-pad overlays | D-pad or left stick |
+| A | Centre | optional A | A, X or LB |
+| B | — | B | B, Y or RB |
+| Option | — | Option | Menu or View |
+| Emulator menu | — | Menu | right stick press |
+
+The picture fills the panel's height, so the touch buttons sit over it, faded. Every Q2 button and
+touch overlay can be remapped, moved, resized and faded under **Menu → Display and controls**. Two
+spare touch buttons (L and R) can be given any of the console's buttons. Swipe in from the left or
+right edge to hide or show the overlays.
+
+## Picture and sound
+
+- **Picture**: Original aspect (336 × 320, the LCD's 160 × 152 at its own shape) is the default.
+  Crop to fill, Stretch to fill and Integer Scale (2x, 320 × 304) are also available.
+- **Filter**: Sharp Bilinear is the default. Nearest is also available.
+- **Game language**: English or Japanese. The Neo Geo Pocket keeps its language in its own
+  settings, and games with both read it at start, so a change takes effect at the next start.
+- The clock follows the Q2's, so games with a calendar show the date.
+- The core runs at 60.25 Hz at 44.1 kHz. Emulation is paced by the sound queue, as Carbon-66's PSX
+  Emu paces its emulator, within ±0.5%.
+
+## Cover Flow
+
+The library opens on your games: **NeoGeo Pocket**, **Favorites**, then **Recently Played**. Use
+the wheel, swipe sideways, or press Previous/Next to browse. Press Centre or tap the centre cover
+to play. Return and Play/Pause switch shelves. Tap the heart to add a favorite. Touch and hold a
+game to delete it. A game without a cover shows a plain cartridge.
+
+q2-n64's cartridge insert (the game's cartridge going into the console before it starts) isn't in
+yet: it needs an insert render of the Neo Geo Pocket Color. The player already loads a
+`slot-ngp.q2s` scene from its folder when there is one.
+
+## Compatibility
+
+RACE trades some accuracy for speed, and some modern homebrew
+behaves differently than on NeoPop/Mednafen: in testing, *Asteroids NEO* stayed on a blank screen
+under RACE but runs under Beetle NGP. *Sunset Run*, *Bomberman*, *Pocket Race* and the *Mode 7*
+demo run.
+
+## Build
+
+See [docs/BUILD.md](docs/BUILD.md). In short:
 
 ```sh
-export SYSROOT=/absolute/path/to/q2-sysroot
-sh tools/build-q2.sh
+bash tools/fetch-core.sh                              # RACE at the pinned commit, patched
+SYSROOT=/path/to/q2-sysroot bash tools/ci-build.sh    # dist/q2-neogeopocket.zip
+sh tests/host/build.sh build/host                     # the same player for this PC, for tests
+build/host/q2-neogeopocket --smoke game.ngc /tmp/ngp-data
 ```
 
-The script clones FCEUmm into ignored deps/ (or use CORE_SRC to point to an existing checkout), builds a little-endian MIPS32 RGB565 core without HD packs or NTSC filters, builds the Q2 frontend and checks ELF headers. It generates dist/q2-nes.zip **only if compilation succeeds**.
+GitHub Actions builds every push and runs the smoke test on the PC and under QEMU (MIPS) with a
+homebrew game. Releases are made on request: run the workflow by hand on main, or push the tag in
+`VERSION`. Physical Q2 testing is done separately.
 
-## Installation
+## Licence
 
-Extract the ZIP at the SD card root, creating:
-
-```text
-/.nes/q2app
-/.nes/q2-nes
-/.nes/fceumm_libretro.so
-/q2-nes/ROMs/your-file.nes
-```
-
-The ROMs folder is created at first launch. Select Library → Games → Q2 NES. No ROMs or BIOS files included.
-
-## Controls and compatibility
-
-Return=Up, Play/Pause=Down, Previous=Left, Next=Right, Centre=A. The touchscreen offers B, Start, Select and Menu. Saves stored in /q2-nes/Saves.
-
-NES source frames up to 256×240 are scaled to 375×320. FCEUmm implements MMC5, required by ROM City Rampage, but compatibility and speed on Q2 are unverified. Inspect ROM header via python3 tools/check-rom.py /path/to/game.nes.
+RACE is GPLv2 (`deps/race/license.txt`), and the frontend's own code is GPL-2.0-or-later
+(`COPYING`), so the built player is distributed under GPLv2. The Exo 2 font is under the SIL Open
+Font License (`fonts/OFL-Exo2.txt`). The release includes the matching source archive.

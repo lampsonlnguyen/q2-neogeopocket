@@ -1,0 +1,30 @@
+diff --git a/flash.c b/flash.c
+index 6cf3cc7..f9e420d 100644
+--- a/flash.c
++++ b/flash.c
+@@ -644,7 +644,10 @@ void flashChipWrite(unsigned int addr, unsigned char data)
+ /* this should be called when a ROM is unloaded */
+ void flashShutdown(void)
+ {
+-   writeSaveGameFile();
++   /* Q2: only when the game has written flash since the last save (no empty .ngf for games
++    * that never save) */
++   if (needToWriteFile)
++      writeSaveGameFile();
+ }
+ 
+ /* this should be called when a ROM is loaded */
+@@ -718,3 +721,13 @@ void setFlashSize(unsigned int romSize)
+ 
+    flashStartup();
+ }
++
++/* Q2: writes the cartridge's save (the .ngf) when the game has written flash since it was last
++ * saved, so a save survives Q2 Pod closing the player (Return held: SIGTERM, then SIGKILL). */
++int race_q2_flush_save(void)
++{
++   if (!needToWriteFile)
++      return 0;
++   writeSaveGameFile();
++   return 1;
++}

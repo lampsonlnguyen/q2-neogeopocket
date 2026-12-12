@@ -1,5 +1,13 @@
-dist/
-deps/
+/deps/
+/dist/
+/build/
 *.o
-*.so
-*.zip
+*.a
+*.ngp
+*.ngc
+*.ngpc
+*.npc
+*.ngf
+*.srm
+*.state*
+update.tar
