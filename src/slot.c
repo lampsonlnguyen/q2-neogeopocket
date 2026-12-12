@@ -10,7 +10,8 @@
 #include <string.h>
 #include <unistd.h>
 
-/* One scene: the Neo Geo Pocket's (slot-ngp.q2s, from an insert render; none ships yet). */
+/* One scene: the Neo Geo Pocket's (art/slot-ngp.q2s, made by tools/make-slot-scene.py from the
+ * insert render art/render-ngp.gif). */
 enum { SCENE_COUNT = SYSTEM_COUNT };
 static const char *const names[SCENE_COUNT] = {"ngp"};
 

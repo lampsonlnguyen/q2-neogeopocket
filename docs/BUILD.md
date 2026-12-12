@@ -2,7 +2,7 @@
 
 ## Tools
 
-LLVM Clang and LLD, Python 3 with Pillow (for the icons), git and zip. To build for the Q2, you
+LLVM Clang and LLD, Python 3 with Pillow (and NumPy and SciPy for the insert scene), git and zip. To build for the Q2, you
 need a sysroot made from the Shanling Q2 firmware: its MIPS glibc 2.28 (o32, FR=1, NaN2008), ALSA
 and kernel headers. Pocket Boy, PokeMini and this repo's CI make it with DiamondBond's
 `q2-rockbox/tools/shanlingq2/mksysroot.sh` from the pinned Q2 V1.36 firmware. See
@@ -32,7 +32,7 @@ bash tools/ci-build.sh
 ```
 
 This builds the core, links the player (`src/build.sh`), lays out `dist/.neogeopocket` (the
-player, `q2app`, the icons and the licences), and writes `dist/q2-neogeopocket.zip` and the
+player, `q2app`, the insert scene, the icons and the licences), and writes `dist/q2-neogeopocket.zip` and the
 corresponding source archive `dist/q2-neogeopocket-source.tar.gz`.
 
 ## Tests
@@ -49,13 +49,15 @@ corresponding source archive `dist/q2-neogeopocket-source.tar.gz`.
 - `python3 tests/host/play.py BUILD DATA SCRIPT OUT` drives the real player through Q2 Pod's input
   socket from a script and saves the frames it shows as PNGs.
 
-## The icons and the insert scene
+## The insert scene and the icons
 
 ```sh
+python3 tools/make-slot-scene.py ngp art/render-ngp.gif art/slot-ngp.q2s --preview /tmp/scene
 python3 tools/icon.py
 ```
 
-No cartridge-insert scene ships yet. The player reads `slot-ngp.q2s` from its folder or its data
-folder when there is one: the Q2S2 format that q2-pokemini's and q2-n64's
-`tools/make-slot-scene.py` make from an insert render. Until then Cover Flow shows covers, or a
-plain cartridge for a game without one.
+The scene comes from the insert render (`art/render-ngp.gif`): the console from its frame 0, its
+lettering blanked, the cartridge's front from frame 0 and its back from frame 14. The seated
+cartridge, the slot, the power light and the screen are measured in `SYSTEMS['ngp']` in the
+tool, in frame 0's pixels. The render crops the console's ends at its sides, so the tool rounds
+them again (`round`) and turns the floor under its foot into shadow.

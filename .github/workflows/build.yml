@@ -73,7 +73,7 @@ jobs:
               assert h[:6] == b'\x7fELF\x01\x01' and h[18:20] == b'\x08\x00', p
               assert struct.unpack_from('<I', h, 36)[0] & 0x400, p   # NaN2008
               assert z.getinfo(p).external_attr >> 16 & stat.S_IXUSR, p
-              for f in ('icon.png', 'icon-40.png'):
+              for f in ('slot-ngp.q2s', 'icon.png', 'icon-40.png'):
                   assert z.getinfo('.neogeopocket/' + f).file_size > 0, f
           PY
       - uses: actions/upload-artifact@v6

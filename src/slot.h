@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Cartridges and the cartridge insert, after q2-n64's and Pocket Boy's: Cover Flow shows each
-// game as a Neo Geo Pocket cartridge with its cover as the label, and picking one drops it into
-// the console before the game starts. The scene is slot-ngp.q2s (the Q2S2 format of q2-pokemini's
-// tools/make-slot-scene.py, made from an insert render); without it, plain
+// game as a Neo Geo Pocket cartridge with its cover as the label, and picking one turns it round
+// and drops it into the top of the console before the game starts. The scene is art/slot-ngp.q2s
+// (made by tools/make-slot-scene.py from the insert render); without it, plain
 // covers.
 #ifndef Q2_NGP_SLOT_H
 #define Q2_NGP_SLOT_H

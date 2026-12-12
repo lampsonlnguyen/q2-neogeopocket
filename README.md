@@ -66,11 +66,12 @@ right edge to hide or show the overlays.
 The library opens on your games: **NeoGeo Pocket**, **Favorites**, then **Recently Played**. Use
 the wheel, swipe sideways, or press Previous/Next to browse. Press Centre or tap the centre cover
 to play. Return and Play/Pause switch shelves. Tap the heart to add a favorite. Touch and hold a
-game to delete it. A game without a cover shows a plain cartridge.
+game to delete it.
 
-q2-n64's cartridge insert (the game's cartridge going into the console before it starts) isn't in
-yet: it needs an insert render of the Neo Geo Pocket Color. The player already loads a
-`slot-ngp.q2s` scene from its folder when there is one.
+Each game is shown as a Neo Geo Pocket cartridge with its cover as the label. Picking one plays
+q2-n64's insert: the cartridge turns round, drops into the top of a silver Neo Geo Pocket Color,
+the power light comes on and the screen lights with the game's name. The backdrop follows the Q2
+Pod theme. Any press skips it.
 
 ## Compatibility
 
