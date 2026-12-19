@@ -12,11 +12,18 @@ covers Cover Flow, the emulator menu, save states, touch overlays, Bluetooth con
 Devices, Q2 Music and Now Playing.
 
 > **Status: beta, not yet run on a physical Q2.** It passes the full smoke test on a PC with
-> homebrew games, and CI runs the same test on the MIPS build under QEMU.
+> homebrew games, and CI runs the same test on the MIPS build under QEMU. CI also checks the
+> panel under QEMU: Cover Flow, the insert, then the game drawn, with every pixel the player
+> shows opaque (the Q2's display controller shows a pixel whose top byte is 0 as black).
 
 The archive includes no ROMs and no BIOS. RACE emulates the BIOS itself, so none is needed.
 
 ## Install on the Q2
+
+**From EmuHub:** scroll to the Neo Geo Pocket in EmuHub's row and press Centre, then GET. EmuHub
+lists it as Experimental until it has been tested on a Q2.
+
+**By hand:**
 
 1. Download `q2-neogeopocket.zip` from
    [Releases](https://github.com/lampsonlnguyen/q2-neogeopocket/releases). Extract it and copy the
@@ -45,7 +52,10 @@ The layout follows EmuHub's shared library: `.emuhub/ROMs/<system>` for games, a
 | Option | — | Option | Menu or View |
 | Emulator menu | — | Menu | right stick press |
 
-The picture fills the panel's height, so the touch buttons sit over it, faded. Every Q2 button and
+The touch buttons are laid out as in Pocket Boy and Arduboy: Menu in from the bottom-left
+corner's curve, A and B side by side at the bottom right (round, as on the console), and Option
+where Start is, at the bottom centre. The picture fills the panel's height, so they sit over it,
+faded. Every Q2 button and
 touch overlay can be remapped, moved, resized and faded under **Menu → Display and controls**. Two
 spare touch buttons (L and R) can be given any of the console's buttons. Swipe in from the left or
 right edge to hide or show the overlays.
