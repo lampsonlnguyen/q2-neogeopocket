@@ -4,8 +4,9 @@
  * (320 x 375 portrait, 32 bpp, red at bit 16, two pages). Each FBIOPAN_DISPLAY is a frame;
  * with FB_DUMP=dir, every FB_DUMP_EVERY-th (default 30) shown page is written there as
  * fbNNNNN.ppm, turned back to the 375 x 320 landscape view. As on the Q2's display controller,
- * the top byte is alpha: a pixel with 0 there shows black. At exit FB_FINAL, if set, gets
- * "pans N yoffset N".
+ * the top byte is alpha: a pixel with 0 there shows black, so every dumped page is checked for
+ * pixels that aren't opaque. At exit FB_FINAL, if set, gets "pans N yoffset N nonopaque N" (N
+ * the pixels, over every dumped page, whose alpha isn't 0xff).
  *
  *   qemu-mipsel -E LD_PRELOAD=build/q2/fbshim.so ... dist/.n64/q2-n64
  */
@@ -61,10 +62,11 @@ void *mmap(void *a, size_t n, int prot, int fl, int fd, off_t off) {
     return p;
 }
 
+static unsigned long nonopaque;
 static void final(void) {
     const char *f = getenv("FB_FINAL");
     FILE *o = f ? fopen(f, "w") : NULL;
-    if (o) fprintf(o, "pans %u yoffset %u\n", pans, yoff), fclose(o);
+    if (o) fprintf(o, "pans %u yoffset %u nonopaque %lu\n", pans, yoff, nonopaque), fclose(o);
 }
 
 static void dump(void) {
@@ -82,6 +84,7 @@ static void dump(void) {
     for (int y = 0; y < W; ++y)
         for (int x = 0; x < H; ++x) {
             unsigned c = page[x * W + (W - 1 - y)];
+            if ((c >> 24) != 0xff) ++nonopaque;
             if (!(c >> 24)) c = 0;
             unsigned char rgb[3] = {(unsigned char)(c >> 16), (unsigned char)(c >> 8), (unsigned char)c};
             fwrite(rgb, 1, 3, o);

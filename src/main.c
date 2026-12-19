@@ -59,28 +59,27 @@ typedef struct { int x, y, size, opacity, visible; unsigned keys; const char *la
 /* The Neo Geo Pocket's buttons: the stick (the D-pad here), A, B and Option. In the player KEY(A) is
  * the console's A and KEY(B) its B; RACE reads them the other way round (libretro's B, the lower
  * face button, is the Neo Geo Pocket's A), so input_state swaps them for the core. KEY(START) is
- * Option. It has no shoulder buttons, Select, X or Y: L and R are spare touch buttons, unassigned
- * and hidden, which can be given any of the console's buttons. The picture (336 x 320, the
- * LCD's 160 x 152 at its own aspect) fills the panel's height, so the touch buttons sit over its
- * right, faded, clear of the edges (a touch there waits to see if it is a swipe that hides
- * them); the Q2's own buttons are the stick and A. */
+ * Option. It has no shoulder buttons, Select, X or Y: L and R are spare touch buttons, hidden,
+ * which can be given any of the console's buttons. The layout is the family's (Pocket Boy's and
+ * Arduboy's, the other two-button handheld): Menu in from the bottom-left corner's curve, A and B
+ * side by side at the bottom right, Option where Start is, bottom centre. */
 static const Button defaults[CONTROLS] = {
-    {12, 5, 64, DEFAULT_OPACITY, 0, 0, "L"},
-    {299, 5, 64, DEFAULT_OPACITY, 0, 0, "R"},
-    {266, 146, 54, DEFAULT_OPACITY, 1, KEY(B), "B"},
-    {12, 279, 52, DEFAULT_OPACITY, 1, 0, "Menu"},
-    {70, 279, 44, DEFAULT_OPACITY, 0, 0, "FF"},
-    {122, 270, 44, DEFAULT_OPACITY, 0, 0, "Save"},
-    {174, 270, 44, DEFAULT_OPACITY, 0, 0, "Load"},
-    {12, 144, 46, DEFAULT_OPACITY, 0, KEY(A) | KEY(B), "A+B"},
-    {157, 281, 60, DEFAULT_OPACITY, 0, KEY(SELECT), "Select"},
-    {250, 278, 62, DEFAULT_OPACITY, 1, KEY(START), "Option"},
-    {212, 200, 54, DEFAULT_OPACITY, 0, KEY(A), "A"},
+    {29, 5, 72, DEFAULT_OPACITY, 0, 0, "L"},
+    {274, 5, 72, DEFAULT_OPACITY, 0, 0, "R"},
+    {297, 244, 60, DEFAULT_OPACITY, 1, KEY(B), "B"},
+    {34, 272, 62, DEFAULT_OPACITY, 1, 0, "Menu"},
+    {66, 222, 44, DEFAULT_OPACITY, 0, 0, "FF"},
+    {122, 208, 44, DEFAULT_OPACITY, 0, 0, "Save"},
+    {174, 208, 44, DEFAULT_OPACITY, 0, 0, "Load"},
+    {310, 192, 46, DEFAULT_OPACITY, 0, KEY(A) | KEY(B), "A+B"},
+    {126, 281, 56, DEFAULT_OPACITY, 0, KEY(SELECT), "Select"},
+    {186, 281, 58, DEFAULT_OPACITY, 1, KEY(START), "Option"},
+    {232, 244, 60, DEFAULT_OPACITY, 1, KEY(A), "A"},
     {64, 127, 42, DEFAULT_OPACITY, 0, KEY(UP), "Up"},
     {64, 215, 42, DEFAULT_OPACITY, 0, KEY(DOWN), "Down"},
     {20, 171, 42, DEFAULT_OPACITY, 0, KEY(LEFT), "Left"},
     {108, 171, 42, DEFAULT_OPACITY, 0, KEY(RIGHT), "Right"},
-    {300, 72, 50, DEFAULT_OPACITY, 0, KEY(X), "X"},
+    {304, 141, 50, DEFAULT_OPACITY, 0, KEY(X), "X"},
     {250, 192, 50, DEFAULT_OPACITY, 0, KEY(Y), "Y"}
 };
 static const int old_default_positions[CONTROLS][2] = {
@@ -317,7 +316,7 @@ static int button_height(int which, const Button *b) {
     return b->size;
 }
 static int button_radius(int which, const Button *b) {
-    return which == B ? b->size / 2 : 8;
+    return which == B || which == TOUCH_A ? b->size / 2 : 8;   /* the console's A and B are round */
 }
 static void place_button(int which, Button *b, int x, int y) {
     b->x = clamp(x, EDGE_INSET, WIDTH - EDGE_INSET - b->size);
@@ -582,10 +581,12 @@ static void draw_lcd(Picture p) {
 static void draw_game(void) {
     Picture picture = game_picture();
     int right = picture.x + picture.width, bottom = picture.y + picture.height;
-    if (picture.x > 0) rect(0, 0, picture.x, HEIGHT, 0);
-    if (right < WIDTH) rect(right, 0, WIDTH - right, HEIGHT, 0);
-    if (picture.y > 0) rect(0, 0, WIDTH, picture.y, 0);
-    if (bottom < HEIGHT) rect(0, bottom, WIDTH, HEIGHT - bottom, 0);
+    /* the bands round the picture: opaque black (the panel's top byte is alpha, as everywhere) */
+    const uint32_t band = RGB(0x000000);
+    if (picture.x > 0) rect(0, 0, picture.x, HEIGHT, band);
+    if (right < WIDTH) rect(right, 0, WIDTH - right, HEIGHT, band);
+    if (picture.y > 0) rect(0, 0, WIDTH, picture.y, band);
+    if (bottom < HEIGHT) rect(0, bottom, WIDTH, HEIGHT - bottom, band);
     if (video_filter == LCD_GRID) draw_lcd(picture);
     else if (video_filter == SHARP_BILINEAR &&
         (picture.width % cart_width || picture.height % cart_height)) draw_sharp(picture);
@@ -3098,7 +3099,8 @@ static int smoke_test(const char *path) {
     read_event((Event){'g', 'u', 163, 0});
     read_event((Event){'g', 'u', 116, 0});
     physical_keys = pressed_this_frame = held_buttons = gameplay_buttons = 0;
-    if (smoke_touch(B) != KEY(B) || smoke_touch(START_BUTTON) != KEY(START)) { close_rom(); return 9; }
+    if (smoke_touch(B) != KEY(B) || smoke_touch(TOUCH_A) != KEY(A) || smoke_touch(START_BUTTON) != KEY(START))
+        { close_rom(); return 9; }
     if (overlay_visible(SELECT_BUTTON) || overlay_visible(TOUCH_Y) || overlay_visible(TOUCH_X) ||
         supports_action(SYSTEM_NGP, KEY(SELECT)) || supports_action(SYSTEM_NGP, KEY(L)))
         { close_rom(); return 10; }

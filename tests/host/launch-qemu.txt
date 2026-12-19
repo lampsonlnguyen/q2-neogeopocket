@@ -1,0 +1,5 @@
+# launch.txt at QEMU's pace (the MIPS build is emulated): Cover Flow, Centre on the first game (the
+# insert plays), then the game runs. Used by CI's panel check.
+15.0 k d 218
+15.1 k u 218
+80.0 quit

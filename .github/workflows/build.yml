@@ -59,6 +59,32 @@ jobs:
           mkdir -p build/qemu-data
           timeout 600s qemu-mipsel -cpu P5600 -L "$RUNNER_TEMP/rootfs" dist/.neogeopocket/q2-neogeopocket --smoke "$PWD/build/test.ngc" "$PWD/build/qemu-data" 2>&1 | tee build/smoke.log
           test "$(grep -c '^PASS:' build/smoke.log)" -eq 1
+      - name: Panel check under QEMU (the Q2 build draws the game, every pixel opaque)
+        run: |
+          set -euo pipefail
+          S="$RUNNER_TEMP/sysroot"
+          # fbshim.c built for the Q2, given to the player by the guest's loader
+          clang --target=mipsel-linux-gnu --sysroot="$S" -isystem "$S/usr/include/mipsel-linux-gnu" \
+              -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -mabs=2008 -fPIC -O2 -D_GNU_SOURCE \
+              -c tests/host/fbshim.c -o build/fbshim-q2.o
+          ld.lld -m elf32ltsmip -shared --hash-style=sysv -o build/fbshim-q2.so build/fbshim-q2.o \
+              "$S/lib/libc.so.6" "$S/lib/libdl.so.2"
+          mkdir -p build/panel-data/ROMs/ngp
+          cp build/test.ngc build/panel-data/ROMs/ngp/
+          export Q2_PLAYER="qemu-mipsel -cpu P5600 -L $RUNNER_TEMP/rootfs -E LD_PRELOAD=$PWD/build/fbshim-q2.so $PWD/dist/.neogeopocket/q2-neogeopocket"
+          FB_FINAL="$PWD/build/panel.txt" FB_DUMP_EVERY=5 timeout 300s \
+              python3 tests/host/play.py build/host "$PWD/build/panel-data" tests/host/launch-qemu.txt build/panel
+          cat build/panel-data/q2-neogeopocket.log || true
+          python3 tests/host/check-panel.py build/panel.txt build/panel
+      - name: Panel check on the PC build
+        run: |
+          set -euo pipefail
+          cp art/slot-ngp.q2s build/host/
+          mkdir -p build/host-panel/ROMs/ngp
+          cp build/test.ngc build/host-panel/ROMs/ngp/
+          FB_FINAL="$PWD/build/host-panel.txt" FB_DUMP_EVERY=5 \
+              python3 tests/host/play.py build/host "$PWD/build/host-panel" tests/host/launch.txt build/host-frames
+          python3 tests/host/check-panel.py build/host-panel.txt build/host-frames
       - name: Verify card archive
         run: |
           python3 - <<'PY'
@@ -76,6 +102,14 @@ jobs:
               for f in ('slot-ngp.q2s', 'icon.png', 'icon-40.png'):
                   assert z.getinfo('.neogeopocket/' + f).file_size > 0, f
           PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: panel-frames
+          path: |
+            build/panel/*.png
+            build/panel-data/q2-neogeopocket.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
           name: q2-neogeopocket

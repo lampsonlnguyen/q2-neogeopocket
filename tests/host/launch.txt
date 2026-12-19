@@ -1,0 +1,5 @@
+# From the library to a game: Cover Flow, Centre picks the first game (the insert plays), then it
+# runs. Used by CI's panel check under QEMU.
+4.0 k d 218
+4.1 k u 218
+30.0 quit

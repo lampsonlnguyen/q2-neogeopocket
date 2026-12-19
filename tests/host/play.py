@@ -9,16 +9,23 @@ shown frame going to OUT_DIR as fbNNNNN.ppm (and .png). SCRIPT's lines are "SECO
 sent to /tmp/q2-neogeopocket.input.sock at that time from start ("k d 218" Centre down, "t d X Y" a
 touch, "w -40" the wheel); "SECONDS quit" sends SIGTERM. Card game codes: Return 170,
 Play/Pause 171, Previous 222, Next 223, Centre 218."""
-import glob, os, signal, socket, subprocess, sys, time
+import glob, os, shlex, signal, socket, subprocess, sys, time
 from PIL import Image
 
 build, data, script, out = sys.argv[1:5]
 os.makedirs(out, exist_ok=True)
 for f in glob.glob(os.path.join(out, 'fb*')):
     os.remove(f)
-env = dict(os.environ, LD_PRELOAD=os.path.join(build, 'fbshim.so'), FB_DUMP=out,
-           FB_DUMP_EVERY=os.environ.get('FB_DUMP_EVERY', '3'), Q2_NGP_DATA_DIR=data)
-proc = subprocess.Popen([os.path.join(build, 'q2-neogeopocket')], env=env)
+env = dict(os.environ, FB_DUMP=out, FB_DUMP_EVERY=os.environ.get('FB_DUMP_EVERY', '3'),
+           Q2_NGP_DATA_DIR=data)
+# Q2_PLAYER: another command for the player, as CI runs the Q2 build under QEMU (with the MIPS
+# fbshim.so given to the guest by "-E LD_PRELOAD=..."); else BUILD's, with BUILD's fbshim.so.
+if os.environ.get('Q2_PLAYER'):
+    command = shlex.split(os.environ['Q2_PLAYER'])
+else:
+    env['LD_PRELOAD'] = os.path.join(build, 'fbshim.so')
+    command = [os.path.join(build, 'q2-neogeopocket')]
+proc = subprocess.Popen(command, env=env)
 start = time.time()
 sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 for line in open(script):
@@ -35,7 +42,7 @@ for line in open(script):
         sock.sendto(msg.encode(), '/tmp/q2-neogeopocket.input.sock')
     except OSError as e:
         print('send failed:', e)
-proc.wait(timeout=20)
+proc.wait(timeout=60)
 for f in sorted(glob.glob(os.path.join(out, 'fb*.ppm'))):
     Image.open(f).save(f[:-4] + '.png')
     os.remove(f)
