@@ -12,7 +12,7 @@ out=$(realpath -m "${1:-$root/build/host}")
 mkdir -p "$out"
 CORE_CC="${CC:-cc}" AR="${AR:-ar}" RACE="$RACE" sh "$root/src/build-core.sh" "$out/race.a" >/dev/null
 ${CC:-cc} -D_GNU_SOURCE -std=gnu11 -O2 -g -Wall -Wextra -I"$here" -I"$RACE/libretro-common/include" \
-    "$root/src/main.c" "$root/src/cover.c" "$root/src/slot.c" "$root/src/library_paths.c" \
+    "$root/src/main.c" "$root/src/q2_lang.c" "$root/src/cover.c" "$root/src/slot.c" "$root/src/library_paths.c" \
     "$root/src/platform.c" "$here/alsa_fake.c" "$out/race.a" -ldl -lm -lpthread -o "$out/q2-neogeopocket"
 ${CC:-cc} -shared -fPIC -O2 "$here/fbshim.c" -ldl -o "$out/fbshim.so"
 echo "built $out/q2-neogeopocket"

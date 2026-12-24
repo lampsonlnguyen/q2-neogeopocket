@@ -16,6 +16,10 @@ CORE="$PWD/build/race.a" sh src/build.sh dist/.neogeopocket/q2-neogeopocket
 chmod 755 dist/.neogeopocket/q2-neogeopocket
 # The cartridge-insert scene (tools/make-slot-scene.py) and the icons (tools/icon.py).
 cp art/slot-ngp.q2s art/icon.png art/icon-40.png dist/.neogeopocket/
+# The languages Q2 Pod can be set to (tools/langpack.py).
+python3 tools/langpack.py check
+mkdir -p dist/.neogeopocket/lang
+cp lang/*.q2l dist/.neogeopocket/lang/
 mkdir -p dist/.neogeopocket/licenses
 cp COPYING dist/.neogeopocket/licenses/Q2-NeoGeoPocket-COPYING
 cp deps/race/license.txt dist/.neogeopocket/licenses/RACE-license.txt
